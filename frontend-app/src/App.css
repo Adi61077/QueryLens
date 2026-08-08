@@ -1,0 +1,6 @@
+/* App-level overrides */
+
+/* Sidebar width override for collapsed state passed via Layout */
+.layout:has(.sidebar.collapsed) .layout-main {
+  margin-left: 64px;
+}
