@@ -4,8 +4,7 @@
  * are managed in one place.
  */
 
-const BASE = 'http://localhost:5000';
-
+const BASE = 'https://querylens-backend-fncw.onrender.com';
 function headers(extra = {}) {
   const token = localStorage.getItem('ql_token');
   const demo  = localStorage.getItem('ql_demo') === 'true';
