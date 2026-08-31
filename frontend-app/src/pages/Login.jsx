@@ -140,15 +140,17 @@ export default function Login({ onLogin }) {
             {/* Password */}
             <div className="field">
               <label htmlFor="password">
-                Password
-                <button
-  type="button"
-  className="forgot-link"
-  onClick={() => alert('Forgot password feature is coming soon.')}
->
-  Forgot password?
-</button>
-              </label>
+
+  Password
+  <button
+    type="button"
+    className="forgot-link"
+    onClick={() => setError('Forgot password feature is not available yet.')}
+  >
+    Forgot password?
+  </button>
+</label>
+              
               <div className="input-wrap">
                 <Lock size={15} className="input-icon" />
                 <input
