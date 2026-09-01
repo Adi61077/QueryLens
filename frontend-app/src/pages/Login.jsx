@@ -11,7 +11,48 @@ export default function Login({ onLogin }) {
   const [loading, setLoading]        = useState(false);
   const [demoMsg, setDemoMsg]        = useState('');
   const [locked, setLocked]          = useState(false);     // account lockout flag
-  const [attemptsLeft, setAttemptsLeft] = useState(null);   // null = not yet shown
+  const [attemptsLeft, setAttemptsLeft] = useState(null);
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const handleForgotPassword = async () => {
+  setError('');
+  setDemoMsg('');
+
+  if (!email.trim()) {
+    setError('Please enter your email address first.');
+    return;
+  }
+
+  setForgotLoading(true);
+
+  try {
+    const response = await fetch(
+      'https://querylens-backend-fncw.onrender.com/api/auth/forgot-password',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.success) {
+      setDemoMsg(
+        data.message || 'Password reset instructions have been sent to your email.'
+      );
+    } else {
+      setError(data.message || 'Unable to process password reset request.');
+    }
+  } catch (err) {
+    setError('Unable to connect to the server. Please try again.');
+  } finally {
+    setForgotLoading(false);
+  }
+};  // null = not yet shown
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -143,12 +184,13 @@ export default function Login({ onLogin }) {
 
   Password
   <button
-    type="button"
-    className="forgot-link"
-    onClick={() => setError('Forgot password feature is not available yet.')}
-  >
-    Forgot password?
-  </button>
+  type="button"
+  className="forgot-link"
+  onClick={handleForgotPassword}
+  disabled={forgotLoading || loading}
+>
+  {forgotLoading ? 'Sending...' : 'Forgot password?'}
+</button>
 </label>
               
               <div className="input-wrap">
