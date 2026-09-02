@@ -14,45 +14,45 @@ export default function Login({ onLogin }) {
   const [attemptsLeft, setAttemptsLeft] = useState(null);
   const [forgotLoading, setForgotLoading] = useState(false);
   const handleForgotPassword = async () => {
-  setError('');
-  setDemoMsg('');
+    setError('');
+    setDemoMsg('');
 
-  if (!email.trim()) {
-    setError('Please enter your email address first.');
-    return;
-  }
-
-  setForgotLoading(true);
-
-  try {
-    const response = await fetch(
-      'https://querylens-backend-fncw.onrender.com/api/auth/forgot-password',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-        }),
-      }
-    );
-
-    const data = await response.json();
-
-    if (data.success) {
-      setDemoMsg(
-        data.message || 'Password reset instructions have been sent to your email.'
-      );
-    } else {
-      setError(data.message || 'Unable to process password reset request.');
+    if (!email.trim()) {
+      setError('Please enter your email address first.');
+      return;
     }
-  } catch (err) {
-    setError('Unable to connect to the server. Please try again.');
-  } finally {
-    setForgotLoading(false);
-  }
-};  // null = not yet shown
+
+    setForgotLoading(true);
+
+    // Use the same base URL that every other API call in this app uses.
+    // VITE_API_BASE_URL is set in frontend-app/.env — defaults to the
+    // production Render URL only when the env var is truly absent.
+    const BASE =
+      import.meta.env.VITE_API_BASE_URL ||
+      'https://querylens-backend-fncw.onrender.com';
+
+    try {
+      const response = await fetch(`${BASE}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setDemoMsg(
+          data.message || 'Password reset instructions have been sent to your email.'
+        );
+      } else {
+        setError(data.message || 'Unable to process password reset request.');
+      }
+    } catch {
+      setError('Unable to connect to the server. Please try again.');
+    } finally {
+      setForgotLoading(false);
+    }
+  };  // null = not yet shown
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation }        from 'react-router-dom';
 import Login           from './pages/Login';
 import Dashboard       from './pages/Dashboard';
 import SqlAnalyzer     from './pages/SqlAnalyzer';
@@ -8,13 +9,20 @@ import QueryHistory    from './pages/QueryHistory';
 import Reports         from './pages/Reports';
 import Settings        from './pages/Settings';
 import Investigation   from './pages/Investigation';
+import ResetPassword   from './pages/ResetPassword';
 import Layout          from './components/Layout';
 import './App.css';
 
 export default function App() {
+  const location = useLocation();
   const [userEmail, setUserEmail] = useState(() => localStorage.getItem('ql_email') || null);
   const [page,      setPage]      = useState('dashboard');
   const [demoMode,  setDemoMode]  = useState(() => localStorage.getItem('ql_demo') === 'true');
+
+  // ── /reset-password is a public route — render it before the auth check ──
+  if (location.pathname === '/reset-password') {
+    return <ResetPassword />;
+  }
 
   // Keep localStorage in sync with demoMode state
   const handleDemoModeChange = (val) => {

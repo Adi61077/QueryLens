@@ -4,7 +4,7 @@
  * are managed in one place.
  */
 
-const BASE = 'https://querylens-backend-fncw.onrender.com';
+const BASE = import.meta.env.VITE_API_BASE_URL || 'https://querylens-backend-fncw.onrender.com';
 function headers(extra = {}) {
   const token = localStorage.getItem('ql_token');
   const demo  = localStorage.getItem('ql_demo') === 'true';

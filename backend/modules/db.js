@@ -2,16 +2,37 @@
 
 const { Pool } = require('pg');
 
-const pool = new Pool({
-  user:     'postgres',
-  host:     'localhost',
-  database: 'querylens',
-  password: process.env.POSTGRES_PASSWORD,
-  port:     5432,
-  max:      10,
-  idleTimeoutMillis:    30000,
-  connectionTimeoutMillis: 5000,
-});
+// ── Database connection ──────────────────────────────────────────────────────
+// On Render (and any other hosted environment), DATABASE_URL is set as a
+// single connection string, e.g.:
+//   postgresql://user:password@host:5432/dbname
+//
+// Locally, DATABASE_URL is NOT set, so the pool falls back to the individual
+// fields which are read from backend/.env via dotenv in index.js.
+//
+// SSL note: Render's managed Postgres requires SSL. We enable it only when
+// DATABASE_URL is present (i.e. we are on a hosted environment) and we
+// disable certificate verification with rejectUnauthorized:false because
+// Render uses a self-signed / internal CA that pg cannot verify by default.
+
+const pool = process.env.DATABASE_URL
+  ? new Pool({
+      connectionString:    process.env.DATABASE_URL,
+      max:                 10,
+      idleTimeoutMillis:   30000,
+      connectionTimeoutMillis: 5000,
+      ssl: { rejectUnauthorized: false },
+    })
+  : new Pool({
+      user:     'postgres',
+      host:     'localhost',
+      database: 'querylens',
+      password: process.env.POSTGRES_PASSWORD,
+      port:     5432,
+      max:      10,
+      idleTimeoutMillis:   30000,
+      connectionTimeoutMillis: 5000,
+    });
 
 pool.on('error', (err) => {
   console.error('PostgreSQL pool error:', err.message);
