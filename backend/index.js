@@ -268,10 +268,20 @@ app.post('/api/auth/forgot-password', async (req, res) => {
       [user.id, tokenHash, expiresAt]
     );
 
-    // Frontend reset page
-    const frontendUrl =
-      process.env.FRONTEND_URL ||
-      'http://localhost:5173';
+    // Frontend reset page.
+    // FRONTEND_URL must be set in the environment:
+    //   Production:  https://querylens-4ue2.onrender.com
+    //   Local dev:   http://localhost:5174  (or whichever port Vite uses)
+    // Falling back to localhost here would break every production reset email,
+    // so we require the variable and fail loudly if it is absent.
+    const frontendUrl = process.env.FRONTEND_URL;
+    if (!frontendUrl) {
+      console.error('FRONTEND_URL environment variable is not set — cannot build reset link');
+      return res.status(500).json({
+        success: false,
+        message: 'Server configuration error. Please contact support.',
+      });
+    }
 
     const resetLink =
       `${frontendUrl}/reset-password?token=${resetToken}`;
